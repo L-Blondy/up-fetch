@@ -28,6 +28,13 @@ describe('serializeBody', () => {
 })
 
 describe('parseResponse', () => {
+   test.each([false, 0, ''])('preserves the JSON value %j', async (value) => {
+      const response = Response.json(value)
+      const request = new Request('https://example.com/')
+
+      expect(await fallbackOptions.parseResponse(response, request)).toBe(value)
+   })
+
    test.each`
       response                                                                                                                           | output
       ${new Response('{ "a": true, "b": false, "c":"aaa", "d":1 }', { headers: { 'Content-type': 'application/json; charset=utf-8' } })} | ${{ a: true, b: false, c: 'aaa', d: 1 }}
@@ -43,6 +50,14 @@ describe('parseResponse', () => {
 })
 
 describe('parseRejected', () => {
+   test.each([false, 0, ''])('preserves the JSON value %j', async (value) => {
+      const response = Response.json(value, { status: 400 })
+      const request = new Request('https://example.com/')
+
+      const error = await fallbackOptions.parseRejected(response, request)
+      expect(error.data).toBe(value)
+   })
+
    test.each`
       response                                                                                                            | output
       ${new Response('{ "a": true, "b": false, "c":"aaa", "d":1 }', { headers: { 'Content-type': 'application/json' } })} | ${{ a: true, b: false, c: 'aaa', d: 1 }}
