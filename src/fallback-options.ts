@@ -4,11 +4,7 @@ import { isJsonifiable } from './utils'
 
 export const fallbackOptions: FallbackOptions = {
    parseResponse: (res) =>
-      res
-         .clone()
-         .json()
-         .catch(() => res.text())
-         .then((data) => data || null),
+      res.clone().json().catch(async () => (await res.text()) || null),
 
    parseRejected: async (response, request) =>
       new ResponseError({
